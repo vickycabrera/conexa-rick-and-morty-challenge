@@ -1,28 +1,23 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
 
 import { cn } from "@/shared/lib/utils";
 import type { Character } from "@/features/character-explorer/types";
 
 import { StatusDot } from "./StatusDot";
+import { LazyImage } from "@/shared/components/LazyImage";
 
 interface CharacterCardProps {
   character: Character;
   isSelected: boolean;
   onSelect: () => void;
   priority?: boolean;
-  // Resolved by the parent's useImagesReady() preload pass - by the time a
-  // card renders, its avatar has already loaded (or exhausted retries), so
-  // there's no retry logic left to own here.
-  imageFailed?: boolean;
 }
 
-export function CharacterCard({
-  character,
-  isSelected,
-  onSelect,
-  priority,
-  imageFailed,
-}: CharacterCardProps) {
+export function CharacterCard({ character, isSelected, onSelect, priority }: CharacterCardProps) {
+  // Local error state for when the individual image fails to load (e.g. API 429)
+  const [hasError, setHasError] = useState(false);
+
   return (
     <button
       type="button"
@@ -36,7 +31,7 @@ export function CharacterCard({
       )}
     >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-        {imageFailed ? (
+        {hasError ? (
           <div
             aria-hidden="true"
             title="No se pudo cargar la imagen"
@@ -55,15 +50,14 @@ export function CharacterCard({
             </svg>
           </div>
         ) : (
-          <Image
+          <LazyImage
             src={character.image}
             alt=""
             width={300}
             height={300}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
             className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
             priority={priority}
-            unoptimized
+            onError={() => setHasError(true)}
           />
         )}
         {isSelected && (

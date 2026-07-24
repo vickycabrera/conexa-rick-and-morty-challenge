@@ -14,9 +14,6 @@ export default function Home() {
         </p>
       </header>
 
-      {/* CharacterExplorer reads useSearchParams() (for the shareable-URL
-          state), which the App Router requires to sit inside a Suspense
-          boundary. */}
       <Suspense fallback={null}>
         <CharacterExplorer />
       </Suspense>

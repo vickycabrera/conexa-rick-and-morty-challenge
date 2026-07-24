@@ -1,7 +1,24 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import type { Character } from "@/features/character-explorer/types";
+
+jest.mock("@/shared/components/LazyImage", () => ({
+  LazyImage: ({
+    onError,
+    src,
+    alt,
+    ...props
+  }: {
+    src: string;
+    alt: string;
+    onError?: () => void;
+    [key: string]: unknown;
+  }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- test stand-in for LazyImage, needs a real <img> for jsdom onError
+    <img src={src} alt={alt} onError={onError} {...props} />
+  ),
+}));
 
 import { CharacterCard } from "./CharacterCard";
 
@@ -51,11 +68,11 @@ describe("CharacterCard", () => {
     expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("shows a placeholder icon instead of the image when imageFailed is set", () => {
-    render(
-      <CharacterCard character={character} isSelected={false} onSelect={() => {}} imageFailed />,
-    );
+  it("shows a placeholder SVG when the image fails to load", () => {
+    render(<CharacterCard character={character} isSelected={false} onSelect={() => {}} />);
 
+    expect(document.querySelector("img")).toBeInTheDocument();
+    fireEvent.error(document.querySelector("img")!);
     expect(document.querySelector("img")).not.toBeInTheDocument();
     expect(document.querySelector("svg[viewBox='0 0 24 24']")).toBeInTheDocument();
   });

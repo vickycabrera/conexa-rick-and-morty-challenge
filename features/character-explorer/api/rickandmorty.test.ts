@@ -40,7 +40,7 @@ describe("getCharacters", () => {
 
     await getCharacters(3);
 
-    expect(global.fetch).toHaveBeenCalledWith("https://rickandmortyapi.com/api/character?page=3");
+    expect(global.fetch).toHaveBeenCalledWith("https://rickandmortyapi.com/api/character?page=3", { signal: undefined });
   });
 
   it("includes the name filter when provided", async () => {
@@ -51,6 +51,7 @@ describe("getCharacters", () => {
 
     expect(global.fetch).toHaveBeenCalledWith(
       "https://rickandmortyapi.com/api/character?page=1&name=rick",
+      { signal: undefined },
     );
   });
 
@@ -135,6 +136,6 @@ describe("getEpisodesByIds", () => {
     const result = await getEpisodesByIds([1, 2, 1]);
 
     expect(result).toEqual(episodes);
-    expect(global.fetch).toHaveBeenCalledWith("https://rickandmortyapi.com/api/episode/1,2");
+    expect(global.fetch).toHaveBeenCalledWith("https://rickandmortyapi.com/api/episode/1,2", { signal: undefined });
   });
 });

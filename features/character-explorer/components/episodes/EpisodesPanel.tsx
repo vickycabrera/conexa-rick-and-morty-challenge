@@ -30,8 +30,6 @@ function EpisodesSkeleton() {
 export function EpisodesPanel({ char1Id, char2Id }: EpisodesPanelProps) {
   const bothSelected = Boolean(char1Id && char2Id);
 
-  // Reuses whatever's already cached from any list query in either section
-  // before fetching each character by id.
   const character1Query = useCharacterQuery(char1Id, { enabled: bothSelected });
   const character2Query = useCharacterQuery(char2Id, { enabled: bothSelected });
 
@@ -45,11 +43,9 @@ export function EpisodesPanel({ char1Id, char2Id }: EpisodesPanelProps) {
     enabled: bothSelected && allEpisodeIds.length > 0,
   });
 
-  const isLoading =
-    bothSelected &&
-    (character1Query.isLoading || character2Query.isLoading || episodesQuery.isLoading);
-  const hasError =
-    bothSelected && (character1Query.isError || character2Query.isError || episodesQuery.isError);
+  const isCharactersLoading = bothSelected && (character1Query.isLoading || character2Query.isLoading);
+  const isLoading = isCharactersLoading || (bothSelected && episodesQuery.isLoading);
+  const hasError = bothSelected && (character1Query.isError || character2Query.isError || episodesQuery.isError);
 
   // Screen-reader-only status announcement mirroring whichever visible state
   // renders below - purely for non-visual users, since the states below

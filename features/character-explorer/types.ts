@@ -19,7 +19,7 @@ export interface Episode {
   characters: string[];
 }
 
-export interface ApiInfo {
+interface ApiInfo {
   count: number;
   pages: number;
   next: string | null;

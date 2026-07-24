@@ -8,6 +8,15 @@ import type { NextConfig } from "next";
 // connection instead of funneling through one process, and the origin
 // already sends a 90-day immutable Cache-Control header, so there's no
 // optimizer cache config needed here anymore.
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "rickandmortyapi.com",
+      },
+    ],
+  },
+};
 
 export default nextConfig;

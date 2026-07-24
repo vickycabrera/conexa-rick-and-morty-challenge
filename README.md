@@ -6,8 +6,8 @@ Desarrollo frontend para el desafío técnico de **Frontend Developer (Next.js)*
 
 ## 🔗 Demo en Vivo y Repositorio
 
-- **🌐 Deploy en Producción:** [https://tu-demo-deployada.vercel.app](https://tu-demo-deployada.vercel.app) _(reemplazar con tu link)_
-- **💻 Repositorio:** [GitHub - tu-usuario/rick-and-morty-challenge](https://github.com/tu-usuario/rick-and-morty-challenge)
+- **🌐 Deploy en Producción:** [https://conexa-rick-and-morty-challenge.vercel.app/](https://conexa-rick-and-morty-challenge.vercel.app/)_
+- **💻 Repositorio:** [GitHub - vickycabrera/conexa-rick-and-morty-challenge](https://github.com/vickycabrera/conexa-rick-and-morty-challenge)
 
 ---
 
@@ -26,8 +26,7 @@ Desarrollo frontend para el desafío técnico de **Frontend Developer (Next.js)*
 
 ```bash
 # 1. Clonar el repositorio e instalar dependencias
-git clone [https://github.com/tu-usuario/rick-and-morty-challenge.git](https://github.com/tu-usuario/rick-and-morty-challenge.git)
-cd rick-and-morty-challenge
+git clone [https://github.com/vickycabrera/conexa-rick-and-morty-challenge.git](https://github.com/vickycabrera/conexa-rick-and-morty-challenge.git)
 npm install
 
 # 2. Levantar el servidor de desarrollo
@@ -63,7 +62,7 @@ npm run dev        # Disponible en http://localhost:3000
 
 - **🖥️ UI/UX Responsiva y Adaptativa:** En escritorio (`lg+`), la aplicación se ajusta al viewport sin scroll global; cada panel gestiona su propio scroll interno. En dispositivos móviles, cada sección se transforma en un **acordeón nativo (`<details>`)** que se colapsa automáticamente al elegir un personaje, maximizando el espacio para ver los episodios sin hacer scroll infinito.
 - **🔗 Estado Sincronizado en URL:** Toda la sesión (páginas actuales, términos de búsqueda y personajes seleccionados) se serializa de forma optimizada en los _query parameters_ (`?char1=1&char2=2&page1=2&q2=summer`), permitiendo compartir enlaces exactos sin recargas de servidor ni condiciones de carrera.
-- **🛡️ Resiliencia contra Rate Limiting (HTTP 429):** Implementación de una cola de precarga con concurrencia controlada para imágenes (`useImagesReady`) y backoff exponencial en el cliente de red para evitar ráfagas de peticiones sobre la API pública.
+- **🛡️ Resiliencia contra Rate Limiting (HTTP 429):** Avatares con `unoptimized` para que cada request de imagen salga directo del navegador (no de un proxy propio), lazy loading nativo vía `IntersectionObserver` (`LazyImage`) para no disparar toda una página de avatares a la vez, backoff progresivo en el cliente de red ante 429, y cancelación de requests obsoletas con `AbortSignal` (React Query) cuando una búsqueda o paginación queda vieja antes de resolver.
 - **♿ Accesibilidad Integral (a11y):** Uso estricto de semántica HTML (`h1`-`h3`, `<button>`, `<details>`), atributos ARIA dinámicos (`aria-pressed`, `aria-hidden`) y regiones notificadoras discretas para lectores de pantalla (`aria-live="polite"` + `sr-only`).
 - **🧪 Cobertura de Testing End-to-End:** Además de los unitarios, se incluyó una suite con Playwright que prueba flujos críticos de usuario e intersección de datos contra la API real.
 

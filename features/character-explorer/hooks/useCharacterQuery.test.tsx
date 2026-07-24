@@ -66,7 +66,7 @@ describe("useCharacterQuery", () => {
     });
 
     await waitFor(() => expect(result.current.data).toEqual(rickFromList));
-    expect(rickandmorty.getCharacterById).toHaveBeenCalledWith(1);
+    expect(rickandmorty.getCharacterById).toHaveBeenCalledWith(1, expect.any(AbortSignal));
   });
 
   it("does not fetch when disabled", () => {

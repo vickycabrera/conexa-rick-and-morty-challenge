@@ -21,12 +21,12 @@ export function CharacterExplorer() {
         <CharacterSection
           sectionNumber={1}
           selectedId={char1Id}
-          onSelect={(id) => updateParams({ char1: String(id) })}
+          onSelect={(id) => updateParams({ char1: id !== undefined ? String(id) : undefined })}
         />
         <CharacterSection
           sectionNumber={2}
           selectedId={char2Id}
-          onSelect={(id) => updateParams({ char2: String(id) })}
+          onSelect={(id) => updateParams({ char2: id !== undefined ? String(id) : undefined })}
         />
       </div>
 

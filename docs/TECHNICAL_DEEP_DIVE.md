@@ -29,13 +29,14 @@ Al delegar el fetching al navegador, surge el desafío técnico de evitar que un
 ### Control de Concurrencia de Imágenes
 
 - **Estrategia Direct-to-Browser:** Por defecto, al usar `/_next/image`, nuestro propio servidor actúa como proxy descargando las imágenes de origen simultáneamente. En una grilla de 20 tarjetas, esto puede disparar 20 peticiones simultáneas desde una misma IP de servidor, gatillando un error 429. Se aplicó la prop `unoptimized` en `<Image />` para que las peticiones las realice directamente el navegador de cada usuario final, distribuyendo la carga.
-- **Precarga orquestada (`useImagesReady`):** Para evitar flashes en la UI o ráfagas descontroladas, se construyó un hook con un límite de concurrencia que procesa las imágenes en cola (`PRELOAD_CONCURRENCY = 4`). La grilla completa no se revela hasta que todos los avatares de la página actual se han resuelto o han agotado sus reintentos en memoria.
-- **Bloqueo de Paginación:** Mientras `isPending` está activo (fetching en curso o cola de precarga trabajando), los botones de paginación se deshabilitan temporalmente, impidiendo que el usuario haga clics repetidos que acumulen peticiones en segundo plano.
+- **Lazy loading nativo (`LazyImage`):** Cada avatar se envuelve en un componente que usa `IntersectionObserver` (`rootMargin: 200px`) para no montar el `<Image>` real hasta que la tarjeta está por entrar en el viewport — así una grilla de 20 personajes nunca dispara sus 20 imágenes de una sola vez, solo las que efectivamente se van a ver. Las primeras `ABOVE_FOLD_CARD_COUNT` tarjetas (siempre visibles al cargar) se marcan `priority` y se saltean el observer, cargando de inmediato.
+- **Bloqueo de Paginación:** Mientras `isPending` está activo (fetching del listado en curso), los botones de paginación se deshabilitan temporalmente, impidiendo que el usuario haga clics repetidos que acumulen peticiones en segundo plano.
+- **Cancelación de requests obsoletas (`AbortSignal`):** `getCharacters` y `getCharacterById` reciben el `signal` que React Query pasa a cada `queryFn`, y lo reenvían al `fetch` nativo. Si una búsqueda o navegación deja obsoleta una consulta en vuelo (por ejemplo, el usuario tipea de nuevo antes de que la anterior resuelva), React Query la cancela en vez de dejarla completarse igual y descartar el resultado — menos requests desperdiciadas contra la misma API rate-limitada.
 
 ### Reintentos y Tolerancia a Fallos
 
-- La capa adaptadora (`rickandmorty.ts`) incorpora un mecanismo de reintentos con _backoff exponencial_ (500ms, 1000ms) ante fallos temporales de red.
-- Si un avatar agota sus reintentos sin éxito, el componente degrada limpiamente hacia un ícono neutral de reemplazo (`imageFailed`), conservando el layout de la tarjeta sin mostrar imágenes rotas.
+- La capa adaptadora (`rickandmorty.ts`) incorpora un mecanismo de reintentos ante un 429 puntual (hasta 2 reintentos, con backoff progresivo de 1s y 2s) antes de propagar el error.
+- Si un avatar individual falla al cargar (ej. un 429 puntual en esa imagen), la tarjeta degrada limpiamente hacia un ícono neutral de reemplazo (estado local `hasError` en `CharacterCard`), conservando el layout de la tarjeta sin mostrar imágenes rotas.
 
 ---
 
@@ -75,6 +76,6 @@ Este proyecto empleó modelos de Inteligencia Artificial (específicamente Claud
 - **Aceleración de Maquetado y Testing:** Se utilizó la IA como acelerador para generar el _boilerplate_ inicial de componentes de Tailwind CSS, el mapeo de interfaces de TypeScript basadas en los schemas JSON de la API, y la estructura base para los entornos de prueba unitaria en Jest.
 - **Supervisión y Criterio Arquitectónico (SECCIÓN CRÍTICA):** El rol del desarrollador se centró en la toma de decisiones técnicas, el control de calidad del código y la refactorización profunda. Las intervenciones manuales y correcciones arquitectónicas al código autogenerado incluyeron:
   - El planteo arquitectónico de utilizar CSR con React Query desde el día uno, evitando los costos computacionales injustificados de SSR para un explorador interactivo sin SEO.
-  - El diseño y programación del algoritmo de cola de concurrencia (`PRELOAD_CONCURRENCY`) en `useImagesReady` para proteger la aplicación ante errores HTTP 429, una variable de resiliencia de red que las propuestas básicas de IA omiten.
+  - La estrategia de resiliencia ante 429 pasó por más de una iteración: la primera versión precargaba todos los avatares de una página con una cola de concurrencia limitada antes de revelar la grilla; al medir que el lazy loading nativo vía `IntersectionObserver` (`LazyImage`) resolvía el mismo problema con menos código y sin retener la grilla oculta esperando imágenes fuera de vista, se simplificó a ese enfoque — priorizar la solución más simple que cumple el objetivo por sobre la primera que funciona.
   - La resolución de condiciones de carrera en la actualización y lectura por lotes del query string para sincronizar el historial de navegación sin parpadeos.
   - La implementación rigurosa del gate de seguridad en el DOM que bloquea la visualización del módulo de episodios hasta validar la selección en ambas secciones, cumpliendo de forma estricta con las reglas de negocio de la consigna.

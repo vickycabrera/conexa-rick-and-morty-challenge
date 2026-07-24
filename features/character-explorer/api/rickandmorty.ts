@@ -8,12 +8,9 @@ const BASE_URL = "https://rickandmortyapi.com/api";
 
 // The public Rick and Morty API rate-limits aggressively (429) under bursts of
 // traffic. Retrying a couple of times with backoff smooths over those
-// transient spikes instead of surfacing an error on every 429. This runs in
-// the browser now (CSR), so React Query's own cache is what protects against
-// repeat fetches within a session - there's no shared server-side cache
-// across users anymore, that trade-off is documented in the README.
+// transient spikes instead of surfacing an error on every 429.
 const MAX_RATE_LIMIT_RETRIES = 2;
-const RATE_LIMIT_RETRY_DELAY_MS = 500;
+const RATE_LIMIT_RETRY_DELAY_MS = 1000;
 
 export class ApiError extends Error {
   status: number;
@@ -29,9 +26,9 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   for (let attempt = 0; attempt <= MAX_RATE_LIMIT_RETRIES; attempt++) {
-    const response = await fetch(url);
+    const response = await fetch(url.toString(), { signal });
 
     if (response.ok) {
       return response.json() as Promise<T>;
@@ -64,12 +61,23 @@ const EMPTY_CHARACTER_LIST: CharacterListResponse = {
   results: [],
 };
 
-export async function getCharacters(page: number, name?: string): Promise<CharacterListResponse> {
+export async function getCharacterById(id: number, signal?: AbortSignal): Promise<Character> {
+  return fetchJson<Character>(`${BASE_URL}/character/${id}`, signal);
+}
+
+export async function getCharacters(
+  page: number,
+  name?: string,
+  signal?: AbortSignal,
+): Promise<CharacterListResponse> {
   const params = new URLSearchParams({ page: String(page) });
   if (name) params.set("name", name);
 
   try {
-    return await fetchJson<CharacterListResponse>(`${BASE_URL}/character?${params.toString()}`);
+    return await fetchJson<CharacterListResponse>(
+      `${BASE_URL}/character?${params.toString()}`,
+      signal,
+    );
   } catch (error) {
     // The API responds 404 (not an empty 200) when a name filter matches
     // nothing - that's a valid "no results" state, not a real error.
@@ -78,10 +86,6 @@ export async function getCharacters(page: number, name?: string): Promise<Charac
     }
     throw error;
   }
-}
-
-export async function getCharacterById(id: number): Promise<Character> {
-  return fetchJson<Character>(`${BASE_URL}/character/${id}`);
 }
 
 export async function getEpisodesByIds(ids: number[]): Promise<Episode[]> {

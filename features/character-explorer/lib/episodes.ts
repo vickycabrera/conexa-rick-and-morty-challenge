@@ -1,6 +1,6 @@
 import type { Episode } from "@/features/character-explorer/types";
 
-export interface EpisodeGroups {
+interface EpisodeGroups {
   only1: Episode[];
   shared: Episode[];
   only2: Episode[];

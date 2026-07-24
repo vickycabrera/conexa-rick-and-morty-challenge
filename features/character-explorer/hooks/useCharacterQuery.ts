@@ -21,7 +21,7 @@ export function useCharacterQuery(id: number | undefined, options: UseCharacterQ
 
   return useQuery({
     queryKey: ["character", id],
-    queryFn: () => getCharacterById(id as number),
+    queryFn: ({ signal }) => getCharacterById(id as number, signal),
     enabled: Boolean(id) && (options.enabled ?? true),
     initialData: () => {
       if (!id) return undefined;
